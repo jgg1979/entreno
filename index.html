@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#071209">
+<title>Entreno en casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: directo, de gimnasio, manos sudadas: botones grandes
+   IDEA: la pizarra de tiza del gimnasio + un disco de pesas
+   PICTURE: el contador de repeticiones gigante dentro de un disco
+   COLOUR and TYPE: tiza / hierro, rojo de disco olímpico; Barlow Condensed
+   LAYOUT: una columna; contador arriba, controles debajo, resumen e historial */
+:root{color-scheme:light dark;--bg:light-dark(#f2efe8,#111316);--card:light-dark(#fff,#1b1e23);--ink:light-dark(#17191c,#eeeae2);--mute:light-dark(#6b6862,#9a968e);--red:#d7262b;--iron:light-dark(#1f2a38,#2a3646);--line:light-dark(#dcd7cc,#2c3037)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:26px;margin-bottom:12px}
+.wrap{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+.dark{background:var(--iron);border-color:var(--iron);color:#fff}
+input,select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 auto}
+.mute{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* Tema terminal retro de fósforo verde (CRT) */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#071209;--card:#0b1d10;--ink:#41ff7f;--mute:#26a552;--red:#9dff5e;--iron:#145a2c;--line:#1d6b37}
+body{font-family:"Share Tech Mono",ui-monospace,monospace;background:radial-gradient(ellipse at center,#0d2614 0%,#071209 70%,#030805 100%) fixed;text-shadow:0 0 4px #41ff7f88;letter-spacing:.02em}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,#0000 0 2px,#0006 2px 3px);mix-blend-mode:multiply}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:51;box-shadow:inset 0 0 120px #000c;animation:flk 6s infinite steps(1)}
+@keyframes flk{0%,96%,100%{opacity:1}97%{opacity:.7}98%{opacity:.95}}
+.wrap{animation:boot .9s ease-out}
+@keyframes boot{0%{opacity:0;filter:brightness(3) blur(2px);transform:scaleY(.02)}40%{opacity:1;transform:scaleY(1)}100%{filter:none}}
+h1,h2,.num,.clock,details summary,.how h3,.tot b,.rest b,.rut li .pr,#sess{font-family:VT323,"Share Tech Mono",monospace!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.06em}
+.top h1{font-size:36px;flex:1}.clock{font-size:40px;flex:none;letter-spacing:0!important}h2{font-size:30px}
+.top h1::after{content:"Terminal de entrenamiento · v1.0";display:block;font-family:"Share Tech Mono";font-size:12px;color:var(--mute);letter-spacing:.2em;margin-top:4px}
+button,input,select{font-family:"Share Tech Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+button{background:transparent;border:2px solid var(--line);color:var(--ink);border-radius:4px;text-shadow:inherit}
+button:hover,button:active{background:var(--ink);color:#071209;text-shadow:none}
+.pri,.dark,#sess,#sess.stop{background:transparent!important;border:2px solid var(--ink)!important;color:var(--ink)!important}
+#sess:not(.stop){box-shadow:0 0 14px #41ff7f66}
+.pri:active,.dark:active,#sess:active{background:var(--ink)!important;color:#071209!important}
+#sess{font-size:clamp(22px,7vw,30px)!important;white-space:nowrap}
+#sess::before{content:"▶ ";}#sess.stop::before{content:"■ "}
+#mic.on{background:var(--ink);color:#071209;text-shadow:none}
+input,select{background:#061006;border:2px solid var(--line);border-radius:4px;color:var(--ink)}
+.card{background:#0b1d10cc;border:2px solid var(--line);border-radius:6px;box-shadow:0 0 0 4px #071209,0 0 0 5px var(--line)}
+.chips button.sel,.seg button.sel{background:var(--ink);color:#071209;text-shadow:none;border-color:var(--ink)}
+.plate{background:radial-gradient(circle,#0f3a1b 0%,#071209 75%)!important;border:3px solid var(--ink)!important;box-shadow:0 0 24px #41ff7f55,inset 0 0 40px #41ff7f22!important;color:var(--ink)!important}
+.plate .num{text-shadow:0 0 12px #41ff7fcc!important;font-size:clamp(120px,36vw,180px)!important}
+.plate svg.deco circle{stroke:var(--line)!important}.plate svg.deco rect{fill:var(--line)!important}.plate svg.deco text{fill:var(--ink)!important}
+.plate svg.deco #ring{stroke:var(--ink)!important;filter:drop-shadow(0 0 4px #41ff7f)}
+.plate.hot{animation:pls 1.4s infinite}@keyframes pls{50%{box-shadow:0 0 44px #41ff7faa,inset 0 0 40px #41ff7f33}}
+.rest{background:transparent!important;border:2px dashed var(--ink);color:var(--ink)!important}
+.rest button{color:var(--ink)!important;border-color:var(--line)!important}
+#summary{background:#0b1d10!important;border:2px solid var(--ink)!important;color:var(--ink)!important}
+#summary *{color:var(--ink)!important;border-color:var(--line)!important}
+.tot div,.warn,.tag{background:#061006;border:1px solid var(--line);border-radius:4px}
+.warn{border-left:4px solid var(--ink)}
+.fig2,.rut li{background:#061006!important;border:2px solid var(--line)!important;border-radius:4px!important}
+.fig2 svg,.rut li svg{filter:drop-shadow(0 0 3px #41ff7f99)}
+.rut li.cur{border-color:var(--ink)!important;box-shadow:0 0 12px #41ff7f66}
+.rut li .pr{background:#061006;border:1px solid var(--line)}
+.rut li.ok .pr{background:var(--ink);color:#071209}
+.sets td,.sets th{border-color:var(--line)}
+.mute,.heard{color:var(--mute)}
+::selection{background:var(--ink);color:#071209}
+/* Acentos: naranja = acción/progreso, azul = información/escucha, blanco = cifras clave */
+:root,:root[data-theme=light],:root[data-theme=dark]{--red:#ffa13d;--org:#ffa13d;--blu:#5cc8ff;--wht:#f4fff6}
+.plate .num{color:var(--wht)!important;text-shadow:0 0 14px #ffffffaa,0 0 30px #41ff7f88!important}
+.plate svg.deco #ring{stroke:var(--org)!important;filter:drop-shadow(0 0 5px #ffa13d)}
+.plate small{color:var(--org);text-shadow:0 0 6px #ffa13d88}
+.clock:not(.idle){color:var(--org);text-shadow:0 0 10px #ffa13daa}
+#sess.stop{border-color:var(--org)!important;color:var(--org)!important;box-shadow:0 0 14px #ffa13d55;text-shadow:0 0 6px #ffa13d88}
+#sess.stop:active{background:var(--org)!important;color:#071209!important}
+.pri{border-color:var(--org)!important;color:var(--org)!important;text-shadow:0 0 6px #ffa13d88}
+.pri:active{background:var(--org)!important;color:#071209!important}
+#mic{border-color:var(--blu);color:var(--blu);text-shadow:0 0 6px #5cc8ff88}
+#mic.on{background:var(--blu)!important;color:#061018!important;box-shadow:0 0 18px #5cc8ff99}
+.plate.hot{border-color:var(--blu)!important}
+.heard{color:var(--blu)}
+.rest{border-color:var(--blu)!important;color:var(--blu)!important}
+.rest b{color:var(--wht);text-shadow:0 0 12px #fff8}
+.tot b{color:var(--wht);text-shadow:0 0 8px #fff6;font-size:clamp(22px,7vw,30px)!important;white-space:nowrap}.tot span{overflow-wrap:anywhere}
+#tKg{color:var(--org);text-shadow:0 0 10px #ffa13d99}
+#summary .tot b{color:var(--wht)!important}#summary .tot div:first-child b{color:var(--org)!important}
+#summary h2{color:var(--org)!important}
+.chips button.sel,.seg button.sel{background:var(--blu)!important;border-color:var(--blu)!important;color:#061018!important}
+.tag{color:var(--blu);border-color:#2a6c8a}
+.warn{border-left-color:var(--org)}.warn b{color:var(--org)}
+.how h3{color:var(--wht);text-shadow:0 0 8px #fff5}
+#readHow{border-color:var(--blu);color:var(--blu)}
+.rut li.cur{border-color:var(--org)!important;box-shadow:0 0 14px #ffa13d55}
+.rut li.cur .nm{color:var(--org)}
+.rut li.ok .pr{background:var(--blu)!important;color:#061018!important;border-color:var(--blu)}
+.sets td:nth-child(4),.list li>b{color:var(--wht)}
+h2,details summary{color:var(--wht);text-shadow:0 0 8px #fff5}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.top h1{font-size:34px}
+.clock{font-family:"Barlow Condensed";font-weight:800;font-size:34px;font-variant-numeric:tabular-nums}
+.plate{position:relative;margin:14px auto 0;width:min(78vw,340px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ef4a4e,var(--red) 45%,#a3171c);box-shadow:0 18px 40px -18px #0008,inset 0 2px 0 #fff3;display:grid;place-items:center;user-select:none;-webkit-user-select:none;border:0;padding:0;color:#fff;transition:transform .12s}
+.plate:active{transform:scale(.97)}
+.plate svg.deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.plate .num{position:relative;font-size:clamp(96px,30vw,150px);text-shadow:0 3px 0 #0003;font-variant-numeric:tabular-nums;margin-top:-6%}
+.plate small{position:absolute;bottom:19%;left:0;right:0;text-align:center;font-size:14px;opacity:.9;font-weight:600}
+.plate.hot{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #d7262b33,0 18px 40px -18px #0008}}
+.heard{min-height:24px;text-align:center;margin-top:10px;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.ctl{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;margin-top:12px}
+.ctl button{font-size:22px}
+#mic{font-size:17px}
+#mic.on{background:var(--red);border-color:var(--red);color:#fff}
+.rest{display:none;margin-top:12px;text-align:center;background:var(--iron);color:#fff;border-radius:14px;padding:12px}
+.rest b{font-family:"Barlow Condensed";font-size:40px;display:block;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:40px;padding:0 12px;font-size:15px}
+.chips button.sel{background:var(--iron);color:#fff;border-color:var(--iron)}
+label.t{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px}
+.sw{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:10px}
+.sw input{width:24px;min-height:24px}
+</style>
+<header class="top"><h1>Entreno en casa</h1><div class="clock" id="clock" aria-label="Tiempo total">00:00</div></header>
+<style>
+#sess{width:100%;min-height:58px;font-size:20px;margin-top:10px;border-radius:14px;font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;letter-spacing:.02em;background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+#sess.stop{background:var(--iron);border-color:var(--iron)}
+#sess.flash{animation:fl .5s 3}
+@keyframes fl{50%{transform:scale(1.04)}}
+.clock.idle{opacity:.4}
+</style>
+<button id="sess">Empezar entreno</button>
+
+<button class="plate" id="plate" aria-label="Sumar una repetición"><svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="none" stroke="#0003" stroke-width="6"/><circle cx="100" cy="100" r="84" fill="none" stroke="#fff3" stroke-width="1.5"/><circle cx="100" cy="100" r="58" fill="none" stroke="#0002" stroke-width="10"/><g fill="#0002"><rect x="88" y="16" width="24" height="10" rx="5"/><rect x="88" y="174" width="24" height="10" rx="5"/></g><circle cx="100" cy="100" r="72" fill="none" stroke="#0002" stroke-width="7"/><circle id="ring" cx="100" cy="100" r="72" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 100 100)" style="transition:stroke-dasharray .25s"/><path id="arc" d="M30 100 A70 70 0 0 1 170 100" fill="none"/><text font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="12" letter-spacing="3" fill="#fffb"><textPath href="#arc" startOffset="50%" text-anchor="middle">REPETICIONES</textPath></text></svg><span class="num" id="reps">0</span><small id="plateLbl">toca para sumar</small></button>
+<div class="heard" id="heard"></div>
+<div class="ctl">
+  <button id="minus" aria-label="Restar una">−</button>
+  <button id="mic">Empezar a contar</button>
+  <button id="plus" aria-label="Sumar una">+</button>
+</div>
+<div class="row" style="margin-top:10px">
+  <button class="pri" id="done">Serie hecha</button>
+</div>
+<p class="mute" id="micNote" style="text-align:center;margin:8px 0 0"></p>
+<div class="rest" id="rest">Descanso<b id="restT">1:30</b><button id="skipRest" style="margin-top:8px;min-height:40px;background:transparent;color:#fff;border-color:#fff6">Saltar</button></div>
+
+<div class="card">
+  <label class="t" for="ex">Ejercicio</label>
+  <select id="ex"></select>
+  <div class="g3">
+    <div><label class="t" for="kg">Peso (kg)</label><input id="kg" type="number" inputmode="decimal" min="0" step="0.5" value="0"></div>
+    <div><label class="t" for="tgt">Reps por serie</label><input id="tgt" type="number" inputmode="numeric" min="0" step="1" value="12"></div>
+    <div><label class="t" for="restS">Descanso (s)</label><input id="restS" type="number" inputmode="numeric" min="0" step="15" value="90"></div>
+  </div>
+  <div class="chips" id="kgChips"></div>
+  <label class="sw"><input type="checkbox" id="x2"> Dos mancuernas (cuenta el peso ×2)</label>
+</div>
+
+<style>
+.how h3{font-family:"Barlow Condensed";font-size:24px;margin:0}
+.how ol{padding-left:22px;margin:8px 0}.how li{margin:4px 0}
+.tag{display:inline-block;background:var(--bg);border-radius:8px;padding:2px 8px;font-size:13px;margin:4px 6px 0 0}
+.warn{border-left:4px solid var(--red);padding:6px 10px;background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.fig2{background:linear-gradient(180deg,light-dark(#e9e4d8,#20252c),light-dark(#f7f4ee,#181b20));border-radius:16px;margin:10px 0;aspect-ratio:200/140;max-height:320px;width:100%}
+.fig2 svg{width:100%;height:100%;display:block}
+.rut{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rut li{cursor:pointer;flex-direction:column;align-items:stretch;border:1px solid var(--line)!important;border-radius:14px;padding:8px!important;gap:4px!important;background:var(--bg);position:relative}
+.rut li svg{width:100%;aspect-ratio:200/140;display:block}
+.rut li .nm{font-weight:600;font-size:14px;line-height:1.2}
+.rut li .pr{position:absolute;top:8px;right:8px;background:var(--card);border-radius:8px;padding:0 6px;font-family:"Barlow Condensed";font-weight:800}
+.rut li.cur{border-color:var(--red)!important;box-shadow:0 0 0 2px var(--red)}
+.rut li.ok{opacity:.55}.rut li.ok .pr{background:var(--red);color:#fff}
+.seg{display:flex;gap:8px}.seg button{flex:1}.seg button.sel{background:var(--iron);color:#fff;border-color:var(--iron)}
+</style>
+<section class="card">
+  <h2>Rutina recomendada</h2>
+  <div class="seg"><button id="rA">Día A · empuje</button><button id="rB">Día B · tirón</button></div>
+  <ul class="list rut" id="rutList" style="margin-top:8px"></ul>
+  <p class="mute" style="margin:8px 0 0">Toca un ejercicio para elegirlo. Al completar sus series pasa solo al siguiente. Alterna A y B, 3 o 4 días por semana. Sube el peso cuando hagas todas las series con la repetición más alta.</p>
+</section>
+
+<section class="card how" id="how"></section>
+
+<style>
+.sets{width:100%;border-collapse:collapse;font-size:15px}
+.sets td,.sets th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.sets td:first-child,.sets th:first-child{text-align:left;white-space:normal}
+.sets th{font-weight:600;color:var(--mute);font-size:13px}
+.del{min-height:32px;padding:0 10px;font-size:13px}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.tot div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.tot b{font-family:"Barlow Condensed";font-size:30px;display:block;line-height:1.1}
+.tot span{font-size:13px;color:var(--mute)}
+</style>
+<section class="card">
+  <h2>Esta sesión</h2>
+  <div class="tot"><div><b id="tKg">0</b><span>kg levantados</span></div><div><b id="tReps">0</b><span>repeticiones</span></div><div><b id="tSets">0</b><span>series</span></div></div>
+  <table class="sets" id="setsT" style="margin-top:12px"><thead><tr><th>Ejercicio</th><th>kg</th><th>reps</th><th>total</th><th></th></tr></thead><tbody></tbody></table>
+  <p class="mute" id="emptySets">Aún no hay series. Empieza, cuenta y pulsa «Serie hecha» (o di «listo»).</p>
+  <div class="row" style="margin-top:12px"><button class="pri" id="finish">Terminar entreno</button></div>
+  <div id="summary" class="card" style="display:none;background:var(--iron);color:#fff;border:0"></div>
+</section>
+
+<style>
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.list li span{flex:1}
+details summary{cursor:pointer;font-family:"Barlow Condensed";font-weight:800;font-size:24px;min-height:44px;display:flex;align-items:center}
+</style>
+<section class="card">
+  <details>
+    <summary>Mi equipo</summary>
+    <p class="mute">Tus pesas y la máquina. Los pesos aparecen como botones rápidos arriba.</p>
+    <ul class="list" id="eqList"></ul>
+    <div class="g2" style="margin-top:10px"><input id="eqName" placeholder="Ej.: Mancuerna 10 kg"><input id="eqKg" type="number" inputmode="decimal" placeholder="kg" step="0.5"></div>
+    <button style="margin-top:10px;width:100%" id="eqAdd">Añadir al equipo</button>
+  </details>
+</section>
+
+<section class="card">
+  <details>
+    <summary>Ejercicios</summary>
+    <ul class="list" id="exList"></ul>
+    <div class="row" style="margin-top:10px"><input id="exName" placeholder="Nuevo ejercicio"><button id="exAdd" style="flex:0 0 auto">Añadir</button></div>
+  </details>
+</section>
+
+<section class="card">
+  <details>
+    <summary>Conectar con Salud (una vez)</summary>
+    <p class="mute">El iPhone no deja que una web escriba en Salud, así que se hace con un atajo de la app Atajos. Créalo una vez:</p>
+    <ol>
+      <li>Abre <b>Atajos</b> → <b>+</b> y llámalo exactamente <b>Entreno a Salud</b>.</li>
+      <li>Añade <b>Recibir entrada</b> de tipo texto y, si no hay entrada, <b>Obtener portapapeles</b>.</li>
+      <li>Añade <b>Dividir texto</b> por el separador personalizado <b>;</b>.</li>
+      <li>Añade <b>Obtener primer elemento de la lista</b> (son los minutos) y <b>Obtener último elemento</b> (las kcal).</li>
+      <li>Añade <b>Registrar entreno</b> (Salud): tipo <b>Entrenamiento de fuerza tradicional</b>, Duración = primer elemento en minutos, Calorías = último elemento en kcal.</li>
+      <li>La primera vez, permite que Atajos escriba en Salud (Salud → Compartir → Apps → Atajos → Entrenamientos y Energía activa).</li>
+    </ol>
+    <p class="mute">Si la duración sale a 0, pulsa en el campo Duración del atajo y vuelve a elegir la variable.</p>
+  </details>
+</section>
+
+<section class="card">
+  <h2>Historial</h2>
+  <ul class="list" id="hist"></ul>
+  <p class="mute" id="histNote">Cargando…</p>
+</section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
+const nf=n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:1});
+const durTxt=s=>{const h=Math.floor(s/3600),m=Math.round(s%3600/60);return (h?h+(h>1?' horas ':' hora '):'')+m+(m===1?' minuto':' minutos')};
+
+// Ejemplo de equipo hasta que se ajuste el real
+let cfg={equipo:[{n:'Mancuerna',kg:5},{n:'Mancuerna',kg:10},{n:'Barra con discos',kg:20},{n:'Máquina (placa)',kg:30}],
+ ejercicios:['Press banca','Press militar','Curl de bíceps','Remo con mancuerna','Sentadilla','Peso muerto','Jalón al pecho (máquina)','Extensión de cuádriceps (máquina)','Curl femoral (máquina)','Flexiones','Abdominales']};
+const INFO={
+'Sentadilla':{m:'Cuádriceps, glúteos, core',s:'3 × 10-12',p:['Pies a la anchura de los hombros, puntas un poco hacia fuera. Mancuernas a los lados o una sujeta al pecho (sentadilla goblet).','Pecho alto y espalda recta; coge aire y aprieta el abdomen.','Baja llevando la cadera atrás y abajo, como si te sentaras, hasta que los muslos queden paralelos al suelo.','Sube empujando con todo el pie, sobre todo con los talones, y suelta el aire al subir.'],e:'Que las rodillas se metan hacia dentro o que se levanten los talones.'},
+'Press banca':{m:'Pectoral, hombro delantero, tríceps',s:'3 × 8-12',p:['Túmbate en el banco con los pies firmes en el suelo y los omóplatos juntos y hacia abajo.','Mancuernas o barra encima del pecho, brazos estirados.','Baja despacio hasta rozar el pecho, con los codos a unos 45° del cuerpo (no abiertos en cruz).','Empuja hacia arriba soltando el aire, sin bloquear del todo los codos.'],e:'Rebotar el peso en el pecho o levantar el culo del banco.'},
+'Press militar':{m:'Hombros, tríceps',s:'3 × 8-12',p:['De pie o sentado con la espalda apoyada; mancuernas a la altura de los hombros, palmas hacia delante.','Aprieta glúteos y abdomen para no arquear la espalda.','Empuja hacia arriba hasta estirar los brazos por encima de la cabeza.','Baja controlando hasta la altura de las orejas.'],e:'Echar la cadera adelante y arquear la zona lumbar.'},
+'Curl de bíceps':{m:'Bíceps, antebrazo',s:'3 × 10-12',p:['De pie, mancuernas a los lados, palmas hacia delante.','Codos pegados al cuerpo y quietos.','Sube el peso doblando el codo hasta la altura del hombro; aprieta arriba un segundo.','Baja despacio hasta estirar casi del todo.'],e:'Balancear el cuerpo para subir el peso.'},
+'Remo con mancuerna':{m:'Dorsales, espalda media, bíceps',s:'3 × 10 por brazo',p:['Apoya rodilla y mano del mismo lado en el banco; espalda recta, paralela al suelo.','Mancuerna colgando con el otro brazo estirado.','Tira del codo hacia atrás y arriba, hacia la cadera, juntando el omóplato.','Baja despacio. Haz todas las de un brazo y cambia (cuenta las de un brazo).'],e:'Girar el tronco para subir o encorvar la espalda.'},
+'Peso muerto rumano':{m:'Isquiotibiales, glúteos, lumbar',s:'3 × 10',p:['De pie, pies a la anchura de la cadera, mancuernas o barra delante de los muslos.','Rodillas un poco dobladas y fijas durante todo el movimiento.','Echa la cadera atrás y baja el peso pegado a las piernas, con la espalda recta, hasta media tibia o hasta notar estirar la parte de atrás del muslo.','Sube empujando la cadera adelante y apretando los glúteos.'],e:'Redondear la espalda. Si se curva, no bajes tanto.'},
+'Jalón al pecho (máquina)':{m:'Dorsales, bíceps',s:'3 × 10-12',p:['Siéntate con los muslos bien sujetos bajo los rodillos.','Agarra la barra algo más abierta que los hombros.','Saca pecho y tira de la barra hasta la parte alta del pecho, llevando los codos abajo y atrás.','Sube controlando hasta estirar los brazos.'],e:'Echarse muy atrás o bajar la barra por detrás de la nuca.'},
+'Extensión de cuádriceps (máquina)':{m:'Cuádriceps',s:'3 × 12-15',p:['Ajusta el respaldo para que la rodilla quede alineada con el eje de la máquina y el rodillo sobre el tobillo.','Agarra las asas y pega la espalda.','Estira las piernas del todo y aprieta un segundo arriba.','Baja despacio, sin dejar caer el peso.'],e:'Dar tirones o levantar el culo del asiento.'},
+'Curl femoral (máquina)':{m:'Isquiotibiales',s:'3 × 12-15',p:['Coloca el rodillo justo encima de los talones y la rodilla en el eje de la máquina.','Dobla las piernas llevando los talones hacia los glúteos.','Aprieta un segundo.','Vuelve despacio sin estirar de golpe.'],e:'Levantar la cadera para ayudarte.'},
+'Extensión de tríceps':{m:'Tríceps',s:'3 × 12',p:['Sentado o de pie, una mancuerna sujeta con las dos manos por encima de la cabeza.','Codos apuntando al techo y cerca de la cabeza.','Baja la mancuerna por detrás de la cabeza doblando solo los codos.','Estira los brazos de nuevo sin mover los codos.'],e:'Abrir mucho los codos.'},
+'Elevaciones laterales':{m:'Hombro (parte lateral)',s:'3 × 12-15',p:['De pie, mancuernas ligeras a los lados, codos un poco doblados.','Sube los brazos hacia los lados hasta la altura de los hombros.','Baja despacio.'],e:'Usar mucho peso y dar impulso con el cuerpo.'},
+'Zancadas':{m:'Cuádriceps, glúteos',s:'3 × 10 por pierna',p:['De pie con mancuernas a los lados.','Da un paso largo adelante.','Baja hasta que las dos rodillas queden en 90° y la de atrás casi toque el suelo.','Empuja con la pierna de delante para volver y cambia de pierna.'],e:'Que la rodilla de delante se vaya hacia dentro.'},
+'Puente de glúteo':{m:'Glúteos, isquiotibiales',s:'3 × 15',p:['Túmbate boca arriba, rodillas dobladas, pies apoyados; puedes poner una mancuerna sobre la cadera.','Empuja con los talones y sube la cadera hasta alinear rodillas, cadera y hombros.','Aprieta los glúteos un segundo arriba.','Baja despacio.'],e:'Arquear la zona lumbar en vez de apretar el glúteo.'},
+'Flexiones':{m:'Pectoral, tríceps, core',s:'3 × lo máximo con buena técnica',p:['Manos algo más abiertas que los hombros, cuerpo recto de la cabeza a los pies.','Baja el pecho hasta casi tocar el suelo, con los codos a 45°.','Empuja hasta estirar los brazos.','Si cuestan, apoya las rodillas.'],e:'Dejar caer la cadera.'},
+'Abdominales':{m:'Abdomen',s:'3 × 15',p:['Boca arriba, rodillas dobladas y manos en el pecho o tocando las sienes (sin tirar del cuello).','Sube los hombros del suelo contrayendo el abdomen; suelta el aire al subir.','Baja despacio sin apoyar del todo la cabeza.'],e:'Tirar del cuello con las manos.'}
+};
+const RUT={A:[['Sentadilla',3],['Press banca',3],['Press militar',3],['Extensión de cuádriceps (máquina)',3],['Extensión de tríceps',3],['Abdominales',3]],
+B:[['Peso muerto rumano',3],['Jalón al pecho (máquina)',3],['Remo con mancuerna',3],['Curl femoral (máquina)',3],['Curl de bíceps',3],['Puente de glúteo',3]]};
+let rut='A';
+const BASE='h:100,30 n:100,44 p:100,82 k:100,106 f:100,130 e:101,63 w:102,82';
+const FIG={
+'Sentadilla':{s:'e:110,58 w:106,52',t:'h:110,58 n:106,72 p:80,98 k:110,102 e:116,84 w:112,78',d:1},
+'Press banca':{b:'h:48,80 n:62,82 p:110,84 k:140,84 f:142,130',s:'e:62,64 w:62,46',t:'e:78,92 w:64,68',d:1,bench:[34,88,100,8]},
+'Press militar':{s:'e:112,58 w:108,42',t:'e:104,24 w:102,10',d:1},
+'Curl de bíceps':{s:'e:102,64 w:103,84',t:'e:102,64 w:112,46',d:1},
+'Remo con mancuerna':{b:'h:148,58 n:134,62 p:86,64 k:86,96 f:84,130 k2:100,86 f2:70,86 e2:140,74 w2:140,86',s:'e:132,82 w:132,104',t:'e:114,52 w:120,74',d:1,bench:[62,88,96,8]},
+'Peso muerto rumano':{s:'e:101,64 w:102,84',t:'h:146,62 n:132,66 p:88,82 k:98,106 e:130,86 w:128,106',d:1},
+'Jalón al pecho (máquina)':{b:'h:100,46 n:100,60 p:100,98 k:132,98 f:132,130',s:'e:110,34 w:110,14',t:'e:118,80 w:112,58',bar:1,bench:[80,100,44,8],frame:1},
+'Extensión de cuádriceps (máquina)':{b:'h:86,46 n:88,60 p:94,98 k:126,98 e:94,80 w:104,96',s:'f:128,130',t:'f:160,96',roll:1,bench:[70,100,60,8],back:[70,52,8,50]},
+'Curl femoral (máquina)':{b:'h:44,80 n:58,84 p:106,86 k:146,86 e:50,100 w:40,92',s:'f:180,86',t:'f:154,52',roll:1,bench:[36,92,124,8]},
+'Extensión de tríceps':{s:'e:112,18 w:110,6',t:'e:112,18 w:92,36',d:1},
+'Elevaciones laterales':{b:'k:94,106 f:92,130 k2:106,106 f2:108,130',s:'e:92,62 w:90,80 e2:108,62 w2:110,80',t:'e:80,46 w:60,44 e2:120,46 w2:140,44',d:1,front:1},
+'Zancadas':{s:'k2:100,106 f2:100,130 e:101,64 w:102,84',t:'h:100,52 n:100,66 p:100,102 k:126,106 f:126,130 k2:86,124 f2:66,130 e:101,86 w:102,104',d:1},
+'Puente de glúteo':{b:'h:40,116 n:54,120 k:126,94 f:142,130 e:76,124 w:98,126',s:'p:100,124',t:'p:100,98'},
+'Flexiones':{s:'h:54,84 n:68,88 p:122,100 k:148,112 f:176,128 e:70,108 w:70,128',t:'h:54,108 n:68,112 p:122,116 k:148,122 f:176,128 e:90,116 w:70,128'},
+'Abdominales':{s:'h:40,116 n:54,120 p:100,124 k:124,96 f:142,130 e:66,112 w:60,106',t:'h:58,94 n:66,106 p:100,124 k:124,96 f:142,130 e:80,100 w:72,94'}
+};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function P(str,o={}){for(const it of (str||'').split(' ').filter(Boolean)){const [k,v]=it.split(':');o[k]=v.split(',').map(Number)}return o}
+function pose(F,x){const o=P(x,P(F.b,P(BASE)));o.k2=o.k2||o.k;o.f2=o.f2||o.f;o.e2=o.e2||o.e;o.w2=o.w2||o.w;return o}
+const KT='keyTimes="0;.45;.55;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1;.45 0 .55 1" dur="2.8s" repeatCount="indefinite"';
+function av(attr,a,b){return a===b||RM?`${attr}="${a}"`:`${attr}="${a}"><animate attributeName="${attr}" values="${a};${b};${b};${a}" ${KT}/`}
+function seg(A,B,j1,j2,st){
+  const a1=A[j1],a2=A[j2],b1=B[j1],b2=B[j2];
+  const same=RM||(a1+''==b1+''&&a2+''==b2+'');
+  if(same)return `<line x1="${a1[0]}" y1="${a1[1]}" x2="${a2[0]}" y2="${a2[1]}" ${st}/>`;
+  const an=(at,x,y)=>`<animate attributeName="${at}" values="${x};${y};${y};${x}" ${KT}/>`;
+  return `<line x1="${a1[0]}" y1="${a1[1]}" x2="${a2[0]}" y2="${a2[1]}" ${st}>${an('x1',a1[0],b1[0])}${an('y1',a1[1],b1[1])}${an('x2',a2[0],b2[0])}${an('y2',a2[1],b2[1])}</line>`;
+}
+function mv(A,B,j,inner){const a=A[j],b=B[j];
+  const anim=RM||a+''==b+''?'':`<animateTransform attributeName="transform" type="translate" values="${a[0]} ${a[1]};${b[0]} ${b[1]};${b[0]} ${b[1]};${a[0]} ${a[1]}" ${KT}/>`;
+  return `<g transform="translate(${a[0]} ${a[1]})">${anim}${inner}</g>`}
+const DB='<g><rect x="-9" y="-2.5" width="18" height="5" rx="2" fill="var(--mute)"/><rect x="-11" y="-6.5" width="6" height="13" rx="2" fill="var(--red)"/><rect x="5" y="-6.5" width="6" height="13" rx="2" fill="var(--red)"/></g>';
+function fig(name){
+  const F=FIG[name];if(!F)return '';
+  const A=pose(F,F.s),B=pose(F,F.t),ink='stroke="var(--ink)" stroke-linecap="round" stroke-width="9"';
+  const back=F.front?ink:'stroke="var(--ink)" stroke-linecap="round" stroke-width="9" opacity=".3"';
+  let g=`<ellipse cx="100" cy="134" rx="80" ry="4" fill="var(--ink)" opacity=".08"/><line x1="8" y1="131" x2="192" y2="131" stroke="var(--ink)" stroke-width="1.5" opacity=".2"/>`;
+  if(F.frame)g+=`<rect x="138" y="2" width="8" height="128" rx="3" fill="var(--iron)"/><rect x="92" y="2" width="54" height="6" rx="3" fill="var(--iron)"/>`;
+  if(F.back)g+=`<rect x="${F.back[0]}" y="${F.back[1]}" width="${F.back[2]}" height="${F.back[3]}" rx="3" fill="var(--iron)"/>`;
+  if(F.bench){const [x,y,w,h]=F.bench;g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="var(--iron)"/><rect x="${x+6}" y="${y+h}" width="5" height="${131-y-h}" fill="var(--iron)" opacity=".7"/><rect x="${x+w-11}" y="${y+h}" width="5" height="${131-y-h}" fill="var(--iron)" opacity=".7"/>`}
+  g+=seg(A,B,'p','k2',back)+seg(A,B,'k2','f2',back)+seg(A,B,'n','e2',back)+seg(A,B,'e2','w2',back);
+  g+=seg(A,B,'n','p',ink.replace('9"','11"'))+seg(A,B,'p','k',ink)+seg(A,B,'k','f',ink)+seg(A,B,'n','e',ink)+seg(A,B,'e','w',ink);
+  g+=mv(A,B,'h','<circle r="10" fill="var(--ink)"/>');
+  if(F.d){g+=mv(A,B,'w',DB);if(F.front)g+=mv(A,B,'w2',DB)}
+  if(F.roll)g+=mv(A,B,'f','<circle r="7" fill="var(--red)" stroke="var(--iron)" stroke-width="3"/>');
+  if(F.bar){g+=mv(A,B,'w','<rect x="-26" y="-3" width="52" height="6" rx="3" fill="var(--red)"/><line x1="0" y1="0" x2="0" y2="-200" stroke="var(--ink)" stroke-width="1.5" opacity=".4"/>')}
+  return `<svg viewBox="0 0 200 140" role="img" aria-label="Dibujo de ${esc(name)}">${g}</svg>`;
+}
+let hist=[];
+let S={on:false,t0:0,sets:[]};
+let reps=0,restEnd=0,db=null,uid=null,tts=null,dic=null,listening=false,buf='',partial='';
+
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const c0=lsGet('ent_cfg');if(c0)cfg=c0;
+const h0=lsGet('ent_hist');if(h0)hist=h0;
+const s0=lsGet('ent_live');if(s0&&s0.on)S=s0;
+
+async function saveCfg(){lsSet('ent_cfg',cfg);if(db&&uid){try{await db.collection('data/users/'+uid).doc('config').set(cfg)}catch(e){}}}
+function saveLive(){lsSet('ent_live',S)}
+
+function renderCfg(){
+  const cur=$('ex').value;
+  $('ex').innerHTML=cfg.ejercicios.map(e=>`<option>${esc(e)}</option>`).join('');
+  if(cfg.ejercicios.includes(cur))$('ex').value=cur;
+  const kgs=[...new Set(cfg.equipo.map(e=>+e.kg))].sort((a,b)=>a-b);
+  $('kgChips').innerHTML=['0',...kgs].map(k=>`<button data-kg="${+k}" class="${+$('kg').value===+k?'sel':''}">${+k?nf(k)+' kg':'Sin peso'}</button>`).join('');
+  $('eqList').innerHTML=cfg.equipo.map((e,i)=>`<li><span>${esc(e.n)}</span><b>${nf(e.kg)} kg</b><button class="del" data-eq="${i}">Quitar</button></li>`).join('')||'<li class="mute">Sin equipo todavía</li>';
+  $('exList').innerHTML=cfg.ejercicios.map((e,i)=>`<li><span>${esc(e)}</span><button class="del" data-exd="${i}">Quitar</button></li>`).join('');
+}
+function mergeEx(){for(const k of Object.keys(INFO))if(!cfg.ejercicios.includes(k))cfg.ejercicios.push(k);cfg.ejercicios=cfg.ejercicios.filter(e=>e!=='Peso muerto')}
+function doneOf(e){return S.sets.filter(s=>s.ex===e).length}
+function renderRut(){
+  $('rA').classList.toggle('sel',rut==='A');$('rB').classList.toggle('sel',rut==='B');
+  $('rutList').innerHTML=RUT[rut].map(([e,n])=>{const d=doneOf(e),i=INFO[e];return `<li data-rut="${esc(e)}" class="${d>=n?'ok':''} ${$('ex').value===e?'cur':''}">${fig(e)}<span class="nm">${esc(e)}</span><span class="mute" style="font-size:13px">${n} × ${i?esc(i.s.split(' × ')[1]||''):''}</span><span class="pr">${Math.min(d,n)}/${n}</span></li>`}).join('');
+}
+function howTxt(e){const i=INFO[e];if(!i)return '';return `${e}. Trabaja ${i.m}. ${i.p.map((p,n)=>'Paso '+(n+1)+': '+p).join(' ')} Cuidado con: ${i.e}`}
+function renderHow(){
+  const e=$('ex').value,i=INFO[e];
+  if(i){const nums=(i.s.split('×')[1]||'').match(/\d+/g);$('tgt').value=nums?Math.max(...nums.map(Number)):0}
+  setReps(reps);
+  $('how').innerHTML=i?`<div class="row" style="justify-content:space-between"><h3 style="flex:1 1 60%">Cómo se hace: ${esc(e)}</h3><button id="readHow" style="flex:0 0 auto">Léemelo</button></div><div class="fig2">${fig(e)}</div><span class="tag">${esc(i.m)}</span><span class="tag">Recomendado: ${esc(i.s)}</span><ol>${i.p.map(p=>`<li>${esc(p)}</li>`).join('')}</ol><p class="warn"><b>Error típico:</b> ${esc(i.e)}</p><p class="mute" style="margin:6px 0 0">Calienta 5 minutos antes. Empieza con poco peso hasta dominar la técnica, baja controlando y para si notas dolor (no confundir con el esfuerzo).</p>`
+   :`<h3>Cómo se hace: ${esc(e)}</h3><p class="mute">Ejercicio tuyo, sin explicación todavía.</p>`;
+  renderRut();
+}
+function renderSets(){
+  const kg=S.sets.reduce((a,s)=>a+s.kg*s.r,0),r=S.sets.reduce((a,s)=>a+s.r,0);
+  $('tKg').textContent=nf(kg);$('tReps').textContent=r;$('tSets').textContent=S.sets.length;
+  $('setsT').tBodies[0].innerHTML=S.sets.map((s,i)=>`<tr><td>${esc(s.ex)}</td><td>${nf(s.kg)}</td><td>${s.r}</td><td>${nf(s.kg*s.r)}</td><td><button class="del" data-set="${i}">×</button></td></tr>`).join('');
+  $('setsT').style.display=S.sets.length?'':'none';$('emptySets').style.display=S.sets.length?'none':'';
+  renderRut();
+  $('sess').textContent=S.on?'Terminar entreno':'Empezar entreno';$('sess').classList.toggle('stop',S.on);$('clock').classList.toggle('idle',!S.on);
+}
+function renderHist(){
+  $('hist').innerHTML=hist.slice(0,30).map(h=>{const d=new Date(h.fin);return `<li><span><b>${d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})}</b><br><span class="mute">${h.series} series · ${h.reps} reps · ${fmt(h.seg)}</span></span><b>${nf(h.kg)} kg</b></li>`}).join('');
+  $('histNote').textContent=hist.length?'Guardado en este iPhone.':'Aquí aparecerán tus entrenos.';
+}
+function tgt(){return Math.max(0,parseInt($('tgt').value)||0)}
+function setReps(n){reps=Math.max(0,Math.min(999,n));$('reps').textContent=reps;const t=tgt();$('ring').setAttribute('stroke-dasharray',(t?Math.min(100,reps/t*100):0)+' 100');$('ring').style.opacity=reps&&t?1:0;$('plateLbl').textContent=($('ex').value||'')+(t?' · '+reps+' de '+t:'')}
+let ac=null;
+function beep(n=1,f=880){if(!ac)return;try{for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)}}catch(e){}}
+
+function tick(){
+  $('clock').textContent=S.on?fmt((Date.now()-S.t0)/1000):'00:00';
+  if(restEnd){const left=(restEnd-Date.now())/1000;
+    if(left<=0){restEnd=0;$('rest').style.display='none';cut();beep(2,660);$('heard').textContent=listening?'¡Siguiente serie! Empieza a contar.':'';say('¡Vamos! Siguiente serie.')}
+    else $('restT').textContent=fmt(left).replace(/^00:/,'0:')}
+}
+setInterval(tick,250);
+
+function say(t){if(tts&&!listening)tts.speak(t,{language:'es'}).catch(()=>{})}
+function startSession(){if(!S.on){S={on:true,t0:Date.now(),sets:[]};saveLive();renderSets();$('summary').style.display='none'}}
+function needStart(){if(S.on)return false;$('micNote').textContent='Primero pulsa «Empezar entreno».';const b=$('sess');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');b.scrollIntoView({block:'center',behavior:'smooth'});return true}
+
+function finishSet(){
+  if(!reps)return;
+  if(needStart())return;
+  const kg=(+$('kg').value||0)*($('x2').checked?2:1);
+  S.sets.push({ex:$('ex').value,kg,r:reps,t:Date.now()});saveLive();
+  let msg=`${reps} repeticiones de ${$('ex').value}. Descanso.`;
+  const it=RUT[rut].find(x=>x[0]===$('ex').value);
+  if(it&&doneOf(it[0])>=it[1]){const nx=RUT[rut].find(x=>doneOf(x[0])<x[1]);
+    if(nx){$('ex').value=nx[0];renderHow();msg+=` Siguiente ejercicio: ${nx[0]}, ${INFO[nx[0]]?INFO[nx[0]].s:''}.`}else msg+=' Rutina completa. Pulsa terminar entreno.'}
+  setReps(0);cut();$('heard').textContent='';
+  renderSets();
+  const rs=+$('restS').value||0;
+  if(rs>0){restEnd=Date.now()+rs*1000;$('rest').style.display='block'}
+  say(msg);
+}
+
+let pend=null;
+async function finishSession(){
+  if(!S.on)return;
+  if(listening)await stopMic();
+  restEnd=0;$('rest').style.display='none';
+  if(reps>0){S.sets.push({ex:$('ex').value,kg:(+$('kg').value||0)*($('x2').checked?2:1),r:reps,t:Date.now()});setReps(0)}
+  const seg=Math.round((Date.now()-S.t0)/1000),kg=S.sets.reduce((a,s)=>a+s.kg*s.r,0),r=S.sets.reduce((a,s)=>a+s.r,0);
+  pend={ini:S.t0,fin:Date.now(),seg,kg,reps:r,series:S.sets.length,sets:S.sets,rut};
+  S={on:false,t0:0,sets:[]};saveLive();renderSets();setReps(0);
+  lsSet('ent_pend',pend);renderSummary();
+  say(`Entreno terminado. Has levantado ${nf(kg)} kilos en total, con ${r} repeticiones en ${pend.series} series, en ${durTxt(seg)}. ¿Lo guardo?`);
+}
+function bw(){return Math.max(30,parseFloat(String($('bw')?$('bw').value:'').replace(',','.'))||lsGet('ent_bw')||80)}
+function kcal(p){return Math.round(5*bw()*p.seg/3600)}
+function renderSummary(){
+  const p=pend;if(!p)return;
+  const per={};p.sets.forEach(s=>{per[s.ex]=(per[s.ex]||0)+s.kg*s.r});
+  $('summary').style.display='block';
+  $('summary').innerHTML=`<h2>¡Entreno terminado!</h2><div class="tot"><div><b>${nf(p.kg)}</b><span>kg en total</span></div><div><b>${fmt(p.seg)}</b><span>tiempo</span></div><div><b>${p.reps}</b><span>repeticiones</span></div></div>
+  <ul class="list" style="margin-top:10px">${Object.entries(per).map(([e,k])=>`<li><span>${esc(e)}</span><b>${nf(k)} kg</b></li>`).join('')}</ul>
+  <div class="g2" style="margin-top:12px;align-items:end"><div><label class="t" for="bw">Tu peso corporal (kg), para las calorías</label><input id="bw" type="number" inputmode="decimal" value="${esc(lsGet('ent_bw')||80)}"></div><div class="mute" style="padding-bottom:12px">≈ <b id="kc">${kcal(p)}</b> kcal</div></div>
+  <div class="row" style="margin-top:12px"><button class="pri" id="saveH">Guardar y enviar a Salud</button></div>
+  <div class="row" style="margin-top:10px"><button id="saveO">Solo guardar</button><button id="discard">Descartar</button></div>
+  <p class="mute" id="hNote" style="margin:10px 0 0"></p>`;
+}
+async function saveRec(){
+  const rec=pend;if(!rec)return null;pend=null;lsSet('ent_pend',null);
+  rut=rec.rut==='A'?'B':'A';lsSet('ent_rut',rut);renderRut();
+  hist.unshift(rec);lsSet('ent_hist',hist.slice(0,200));renderHist();
+  if(db&&uid){try{await db.collection('data/users/'+uid).doc('s-'+rec.fin).set(rec)}catch(e){$('histNote').textContent='No se pudo guardar en la nube; queda en este dispositivo.'}}
+  return rec;
+}
+
+// ---- conteo por voz ----
+const W={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50};
+function maxNum(t){
+  t=t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  let m=0,c=0;const w=t.split(/[^a-z0-9]+/);
+  for(let i=0;i<w.length;i++){let v=/^\d+$/.test(w[i])?+w[i]:W[w[i]]||0;
+    if((v===30||v===40||v===50)&&w[i+1]==='y'&&W[w[i+2]]<10){v+=W[w[i+2]];i+=2}
+    if(v)c++;if(v<=200&&v>m)m=v}
+  return {m,c};
+}
+let pOff=0;
+function cut(){pOff=partial.length;buf=''}
+function onHeard(){
+  if(restEnd){cut();$('heard').textContent='Descansando…';return}
+  const all=buf+' '+partial.slice(pOff);$('heard').textContent=all.trim().slice(-80);
+  const {m,c}=maxNum(all);if(m>reps&&m<=reps+c+1)setReps(m);
+  const t=tgt();if(t&&reps>=t){cut();beep(3,990);finishSet();return}
+  if(/\b(listo|serie hecha|terminado|ya esta)\b/i.test(all.normalize('NFD').replace(/[\u0300-\u036f]/g,''))){cut();finishSet()}
+}
+async function stopMic(){try{await dic.stop()}catch(e){}listening=false;$('mic').classList.remove('on');$('mic').textContent='Empezar a contar';$('plate').classList.remove('hot')}
+$('mic').onclick=()=>{
+  if(!dic){$('micNote').textContent='Aquí no hay micrófono: ábrela en Chrome (ordenador o Android) o en la app de escritorio de Claude. Mientras, toca el disco para contar.';return}
+  if(listening){stopMic();return}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(needStart())return;
+  buf='';partial='';pOff=0;
+  if(tts)try{tts.stop()}catch(e){}
+  dic.start().catch(e=>{$('micNote').textContent=e&&e.code==='not_granted'?'Sin permiso de micrófono: cuenta tocando el disco.':'No se pudo abrir el micrófono; vuelve a pulsar.'});
+};
+
+// ---- eventos ----
+$('plate').onclick=()=>{if(needStart())return;setReps(reps+1)};
+$('plus').onclick=()=>setReps(reps+1);
+$('minus').onclick=()=>setReps(reps-1);
+$('done').onclick=finishSet;
+$('finish').onclick=finishSession;
+$('summary').addEventListener('input',e=>{if(e.target.id==='bw'&&pend){lsSet('ent_bw',bw());$('kc').textContent=kcal(pend)}});
+$('summary').addEventListener('click',async e=>{
+  const id=e.target.id;
+  if(id==='discard'){pend=null;lsSet('ent_pend',null);$('summary').textContent='Entreno descartado.';return}
+  if(id==='saveO'){if(await saveRec())$('summary').innerHTML='<h2>Guardado</h2><p class="mute">Lo tienes en el historial.</p>';return}
+  if(id==='saveH'&&pend){
+    const p=pend,min=Math.max(1,Math.round(p.seg/60)),kc=kcal(p),txt=min+';'+kc;
+    let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(err){}
+    await saveRec();
+    $('summary').innerHTML=`<h2>Guardado</h2><p>Para Salud: <b>${min} min</b> de entrenamiento de fuerza, <b>${kc} kcal</b>.</p>
+    <p class="mute">${ok?'Datos copiados.':'No se pudieron copiar: el atajo te los pedirá.'} Toca el botón para abrir el atajo «Entreno a Salud»; si no se abre, ábrelo tú en la app Atajos.</p>
+    <div class="row"><a id="goSc" href="shortcuts://run-shortcut?name=${encodeURIComponent('Entreno a Salud')}&input=text&text=${encodeURIComponent(txt)}" style="display:flex;align-items:center;justify-content:center;min-height:52px;border:2px solid var(--org);border-radius:4px;color:var(--org);text-decoration:none;font-weight:600;text-transform:uppercase">Abrir atajo «Entreno a Salud»</a></div>
+    <p class="mute" style="margin-top:8px">Datos para el atajo: <b>${txt}</b> (minutos;kcal)</p>`;
+  }
+});
+$('skipRest').onclick=()=>{restEnd=0;cut();$('rest').style.display='none'};
+$('sess').onclick=()=>{if(!S.on){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}startSession();$('micNote').textContent='';beep(1,880);say('Empezamos. ¡A por ello!')}else finishSession()};
+$('kg').oninput=renderCfg;
+$('tgt').oninput=()=>setReps(reps);
+$('ex').onchange=renderHow;
+$('rA').onclick=()=>{rut='A';lsSet('ent_rut',rut);renderRut()};
+$('rB').onclick=()=>{rut='B';lsSet('ent_rut',rut);renderRut()};
+$('rutList').onclick=e=>{const li=e.target.closest('[data-rut]');if(li){$('ex').value=li.dataset.rut;renderHow()}};
+$('how').onclick=e=>{if(e.target.id!=='readHow')return;if(!tts){$('micNote').textContent='La lectura en voz alta no está disponible aquí.';return}if(listening){$('micNote').textContent='Para el micrófono para que te lo pueda leer.';return}tts.speak(howTxt($('ex').value),{language:'es'}).catch(()=>{})};
+$('kgChips').onclick=e=>{const b=e.target.closest('button');if(b){$('kg').value=b.dataset.kg;renderCfg()}};
+$('eqAdd').onclick=()=>{const n=$('eqName').value.trim(),k=parseFloat(String($('eqKg').value).replace(',','.'));if(!n||!(k>=0))return;cfg.equipo.push({n,kg:k});$('eqName').value='';$('eqKg').value='';renderCfg();saveCfg()};
+$('exAdd').onclick=()=>{const n=$('exName').value.trim();if(!n||cfg.ejercicios.includes(n))return;cfg.ejercicios.push(n);$('exName').value='';renderCfg();$('ex').value=n;saveCfg()};
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-eq],[data-exd],[data-set]');if(!b)return;
+  if(b.dataset.eq!=null){cfg.equipo.splice(+b.dataset.eq,1);renderCfg();saveCfg()}
+  else if(b.dataset.exd!=null){cfg.ejercicios.splice(+b.dataset.exd,1);renderCfg();saveCfg()}
+  else{S.sets.splice(+b.dataset.set,1);saveLive();renderSets()}});
+
+rut=lsGet('ent_rut')==='B'?'B':'A';
+pend=lsGet('ent_pend');
+mergeEx();renderCfg();if(!S.sets.length&&RUT[rut])$('ex').value=RUT[rut][0][0];renderHow();renderSets();renderHist();setReps(0);if(pend)renderSummary();
+
+// ---- voz del navegador (iPhone / Safari) ----
+(()=>{
+  // Lectura en voz alta
+  if('speechSynthesis' in window){
+    let es=null;const pick=()=>{const v=speechSynthesis.getVoices();es=v.find(x=>x.lang==='es-ES')||v.find(x=>x.lang&&x.lang.startsWith('es'))||null};
+    pick();speechSynthesis.onvoiceschanged=pick;
+    tts={speak(text){return new Promise((ok,ko)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';if(es)u.voice=es;u.rate=1.02;u.onend=ok;u.onerror=ko;speechSynthesis.speak(u)}catch(e){ko(e)}})},stop(){speechSynthesis.cancel()}};
+  }
+  // Reconocimiento de voz
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('micNote').textContent='Este navegador no tiene reconocimiento de voz. En iPhone usa Safari y activa Siri/Dictado. Mientras, toca el disco.';return}
+  let rec=null,want=false,interim='',cbP=()=>{},cbF=()=>{},cbS=()=>{};
+  function make(){
+    rec=new SR();rec.lang='es-ES';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+    rec.onstart=()=>cbS({state:'listening'});
+    rec.onresult=e=>{let it='';for(let k=e.resultIndex;k<e.results.length;k++){const r=e.results[k];if(r.isFinal){interim='';cbF({text:r[0].transcript})}else it+=r[0].transcript+' '}
+      if(it){interim=it;cbP({text:it})}};
+    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;cbS({state:'idle',reason:'not_granted'});$('micNote').textContent='Sin permiso de micrófono. En el iPhone: Ajustes → Safari → Micrófono → Permitir, y Ajustes → Siri → activar Siri o Dictado.'}};
+    rec.onend=()=>{if(interim){const t=interim;interim='';cbF({text:t})}
+      if(want){try{rec.start();return}catch(e){try{make();rec.start();return}catch(e2){}}}
+      cbS({state:'idle',reason:want?'ended':'stopped'});want=false};
+  }
+  dic={start(){want=true;interim='';if(!rec)make();try{rec.start()}catch(e){}return Promise.resolve()},
+       stop(){want=false;try{rec&&rec.stop()}catch(e){}return new Promise(r=>setTimeout(r,300))},
+       onPartial(f){cbP=f},onFinal(f){cbF=f},onState(f){cbS=f}};
+  dic.onPartial(({text})=>{partial=text||'';onHeard()});
+  dic.onFinal(({text})=>{const tx=text||'';partial='';if(pOff){pOff=0;return}buf+=' '+tx;onHeard()});
+  dic.onState(({state,reason})=>{listening=state==='listening';$('mic').classList.toggle('on',listening);$('plate').classList.toggle('hot',listening);$('mic').textContent=listening?'Escuchando… (parar)':'Empezar a contar';if(state==='idle'&&reason==='ended')$('micNote').textContent='El micrófono se ha parado. Toca «Empezar a contar» para seguir.';else if(listening)$('micNote').textContent='Cuenta en voz alta. Al llegar a '+(tgt()||'«listo»')+' se guarda la serie sola.'});
+})();
+// Pantalla siempre encendida durante el entreno
+let wl=null;async function keepOn(){try{if(S.on&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('click',()=>{if(S.on)keepOn();else if(wl){wl.release().catch(()=>{});wl=null}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepOn()});
+renderHist();
+}
+</script>
+</body>
+</html>
