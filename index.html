@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#071209">
+<meta name="theme-color" content="#160b26">
 <title>Entreno en casa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: directo, de gimnasio, manos sudadas: botones grandes
    IDEA: la pizarra de tiza del gimnasio + un disco de pesas
@@ -35,79 +35,61 @@ input,select{min-height:48px;border-radius:12px;border:1px solid var(--line);bac
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
-/* Tema terminal retro de fósforo verde (CRT) */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#071209;--card:#0b1d10;--ink:#41ff7f;--mute:#26a552;--red:#9dff5e;--iron:#145a2c;--line:#1d6b37}
-body{font-family:"Share Tech Mono",ui-monospace,monospace;background:radial-gradient(ellipse at center,#0d2614 0%,#071209 70%,#030805 100%) fixed;text-shadow:0 0 4px #41ff7f88;letter-spacing:.02em}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,#0000 0 2px,#0006 2px 3px);mix-blend-mode:multiply}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:51;box-shadow:inset 0 0 120px #000c;animation:flk 6s infinite steps(1)}
-@keyframes flk{0%,96%,100%{opacity:1}97%{opacity:.7}98%{opacity:.95}}
-.wrap{animation:boot .9s ease-out}
-@keyframes boot{0%{opacity:0;filter:brightness(3) blur(2px);transform:scaleY(.02)}40%{opacity:1;transform:scaleY(1)}100%{filter:none}}
-h1,h2,.num,.clock,details summary,.how h3,.tot b,.rest b,.rut li .pr,#sess{font-family:VT323,"Share Tech Mono",monospace!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.06em}
-.top h1{font-size:36px;flex:1}.clock{font-size:40px;flex:none;letter-spacing:0!important}h2{font-size:30px}
-.top h1::after{content:"Terminal de entrenamiento · v1.0";display:block;font-family:"Share Tech Mono";font-size:12px;color:var(--mute);letter-spacing:.2em;margin-top:4px}
-button,input,select{font-family:"Share Tech Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
-button{background:transparent;border:2px solid var(--line);color:var(--ink);border-radius:4px;text-shadow:inherit}
-button:hover,button:active{background:var(--ink);color:#071209;text-shadow:none}
-.pri,.dark,#sess,#sess.stop{background:transparent!important;border:2px solid var(--ink)!important;color:var(--ink)!important}
-#sess:not(.stop){box-shadow:0 0 14px #41ff7f66}
-.pri:active,.dark:active,#sess:active{background:var(--ink)!important;color:#071209!important}
-#sess{font-size:clamp(22px,7vw,30px)!important;white-space:nowrap}
-#sess::before{content:"▶ ";}#sess.stop::before{content:"■ "}
-#mic.on{background:var(--ink);color:#071209;text-shadow:none}
-input,select{background:#061006;border:2px solid var(--line);border-radius:4px;color:var(--ink)}
-.card{background:#0b1d10cc;border:2px solid var(--line);border-radius:6px;box-shadow:0 0 0 4px #071209,0 0 0 5px var(--line)}
-.chips button.sel,.seg button.sel{background:var(--ink);color:#071209;text-shadow:none;border-color:var(--ink)}
-.plate{background:radial-gradient(circle,#0f3a1b 0%,#071209 75%)!important;border:3px solid var(--ink)!important;box-shadow:0 0 24px #41ff7f55,inset 0 0 40px #41ff7f22!important;color:var(--ink)!important}
-.plate .num{text-shadow:0 0 12px #41ff7fcc!important;font-size:clamp(120px,36vw,180px)!important}
-.plate svg.deco circle{stroke:var(--line)!important}.plate svg.deco rect{fill:var(--line)!important}.plate svg.deco text{fill:var(--ink)!important}
-.plate svg.deco #ring{stroke:var(--ink)!important;filter:drop-shadow(0 0 4px #41ff7f)}
-.plate.hot{animation:pls 1.4s infinite}@keyframes pls{50%{box-shadow:0 0 44px #41ff7faa,inset 0 0 40px #41ff7f33}}
-.rest{background:transparent!important;border:2px dashed var(--ink);color:var(--ink)!important}
-.rest button{color:var(--ink)!important;border-color:var(--line)!important}
-#summary{background:#0b1d10!important;border:2px solid var(--ink)!important;color:var(--ink)!important}
-#summary *{color:var(--ink)!important;border-color:var(--line)!important}
-.tot div,.warn,.tag{background:#061006;border:1px solid var(--line);border-radius:4px}
-.warn{border-left:4px solid var(--ink)}
-.fig2,.rut li{background:#061006!important;border:2px solid var(--line)!important;border-radius:4px!important}
-.fig2 svg,.rut li svg{filter:drop-shadow(0 0 3px #41ff7f99)}
-.rut li.cur{border-color:var(--ink)!important;box-shadow:0 0 12px #41ff7f66}
-.rut li .pr{background:#061006;border:1px solid var(--line)}
-.rut li.ok .pr{background:var(--ink);color:#071209}
-.sets td,.sets th{border-color:var(--line)}
-.mute,.heard{color:var(--mute)}
-::selection{background:var(--ink);color:#071209}
-/* Acentos: naranja = acción/progreso, azul = información/escucha, blanco = cifras clave */
-:root,:root[data-theme=light],:root[data-theme=dark]{--red:#ffa13d;--org:#ffa13d;--blu:#5cc8ff;--wht:#f4fff6}
-.plate .num{color:var(--wht)!important;text-shadow:0 0 14px #ffffffaa,0 0 30px #41ff7f88!important}
-.plate svg.deco #ring{stroke:var(--org)!important;filter:drop-shadow(0 0 5px #ffa13d)}
-.plate small{color:var(--org);text-shadow:0 0 6px #ffa13d88}
-.clock:not(.idle){color:var(--org);text-shadow:0 0 10px #ffa13daa}
-#sess.stop{border-color:var(--org)!important;color:var(--org)!important;box-shadow:0 0 14px #ffa13d55;text-shadow:0 0 6px #ffa13d88}
-#sess.stop:active{background:var(--org)!important;color:#071209!important}
-.pri{border-color:var(--org)!important;color:var(--org)!important;text-shadow:0 0 6px #ffa13d88}
-.pri:active{background:var(--org)!important;color:#071209!important}
-#mic{border-color:var(--blu);color:var(--blu);text-shadow:0 0 6px #5cc8ff88}
-#mic.on{background:var(--blu)!important;color:#061018!important;box-shadow:0 0 18px #5cc8ff99}
-.plate.hot{border-color:var(--blu)!important}
-.heard{color:var(--blu)}
-.rest{border-color:var(--blu)!important;color:var(--blu)!important}
-.rest b{color:var(--wht);text-shadow:0 0 12px #fff8}
-.tot b{color:var(--wht);text-shadow:0 0 8px #fff6;font-size:clamp(22px,7vw,30px)!important;white-space:nowrap}.tot span{overflow-wrap:anywhere}
-#tKg{color:var(--org);text-shadow:0 0 10px #ffa13d99}
-#summary .tot b{color:var(--wht)!important}#summary .tot div:first-child b{color:var(--org)!important}
+/* Tema de juego de acción urbano: atardecer neón, ciudad con palmeras, letras gordas con contorno */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#160b26;--card:#1c0f30;--ink:#fff3e8;--mute:#d6b8e6;--red:#ff3d8b;--org:#ffb020;--blu:#2fe3ff;--wht:#ffffff;--iron:#3b1f5e;--line:#5a3486}
+body{font-family:Barlow,system-ui,sans-serif;font-weight:600;background:#160b26;letter-spacing:.01em}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#ffb347 0%,#ff6b5a 16%,#ff3d8b 30%,#8a2fc4 50%,#2a1250 70%,#160b26 88%)}
+body::after{content:"";position:fixed;left:0;right:0;top:34vh;height:30vh;z-index:-1;pointer-events:none;background:no-repeat center bottom/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Ccircle cx='200' cy='70' r='46' fill='%23ffd36b' opacity='.85'/%3E%3Cg fill='%23ffd36b' opacity='.85'%3E%3Crect x='150' y='78' width='100' height='3' fill='%23ff3d8b'/%3E%3Crect x='150' y='86' width='100' height='4' fill='%23ff3d8b'/%3E%3C/g%3E%3Cpath fill='%231a0b2e' d='M0 120V92h14V70h10v22h8V58h16v62h6V80h12V64h6v-8h8v64h10V86h14V46h6v-8h4v8h6v74h8V74h18V90h8V62h20v58h12V84h10V52h8v-10h10v10h8v68h10V88h16V70h14v50h8V60h18v-6h6v6h4v66h12V82h12V96h12V66h10v54h14V78h12v42z'/%3E%3Cg fill='%231a0b2e'%3E%3Crect x='34' y='40' width='3' height='80'/%3E%3Cpath d='M35 40c-10-6-22-4-28 2 10-3 20-2 28 0-8-1-18 4-22 12 8-7 16-10 22-10-4 4-6 12-5 18 3-7 6-12 7-16 2 4 6 10 7 16 1-6-1-14-5-18 6 0 14 3 22 10-4-8-14-13-22-12 8-2 18-3 28 0-6-6-18-8-28-2z'/%3E%3Crect x='364' y='48' width='3' height='72'/%3E%3Cpath d='M365 48c-10-6-22-4-28 2 10-3 20-2 28 0-8-1-18 4-22 12 8-7 16-10 22-10-4 4-6 12-5 18 3-7 6-12 7-16 2 4 6 10 7 16 1-6-1-14-5-18 6 0 14 3 22 10-4-8-14-13-22-12 8-2 18-3 28 0-6-6-18-8-28-2z'/%3E%3C/g%3E%3C/svg%3E")}
+.wrap{position:relative}
+h1,h2,.num,.clock,details summary,.how h3,.tot b,.rest b,.rut li .pr,#sess,.plate small{font-family:Anton,Impact,sans-serif!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.02em}
+h1,h2,.clock,details summary,.how h3{font-style:italic;color:var(--wht);-webkit-text-stroke:1.5px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #000}
+.top h1{font-size:40px;line-height:.95}.clock{font-size:42px;letter-spacing:.02em!important;color:var(--org)!important}
+.clock.idle{color:var(--wht)!important;opacity:.6}
+.top h1::after{content:"Modo carrera · Temporada 1";display:block;font-family:Barlow;font-style:normal;font-weight:800;font-size:11px;color:#fff;letter-spacing:.14em;margin-top:6px;white-space:nowrap;-webkit-text-stroke:0;text-shadow:1px 1px 0 #000}
+h2{font-size:32px}details summary{font-size:28px}
+button,input,select{font-family:Barlow,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+button{background:#2a1648;border:2px solid #000;color:#fff;border-radius:10px;box-shadow:3px 3px 0 #000;transition:transform .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+#sess{font-size:clamp(24px,8vw,34px)!important;white-space:nowrap;background:linear-gradient(90deg,#ff3d8b,#ffb020)!important;border:3px solid #000!important;color:#fff!important;-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #000;box-shadow:5px 5px 0 #000!important;transform:skew(-6deg)}
+#sess.stop{background:linear-gradient(90deg,#2fe3ff,#8a2fc4)!important}
+#sess::before{content:"";}
+.pri{background:linear-gradient(90deg,#ff3d8b,#ff6b5a)!important;border-color:#000!important;color:#fff!important}
+.dark{background:#3b1f5e!important;color:#fff!important}
+#mic{background:#0d3a4a;color:var(--blu);border-color:#000}
+#mic.on{background:var(--blu)!important;color:#0b1020!important;box-shadow:0 0 22px #2fe3ffaa,3px 3px 0 #000!important}
+input,select{background:#120822;border:2px solid #000;border-radius:10px;color:#fff;box-shadow:inset 2px 2px 0 #0008}
+.card{background:linear-gradient(180deg,#22113cf0,#180c2cf0);border:3px solid #000;border-radius:16px;box-shadow:6px 6px 0 #000}
+.chips button.sel,.seg button.sel{background:var(--org)!important;color:#1a0b2e!important;border-color:#000!important}
+.plate{background:radial-gradient(circle at 50% 40%,#3b1f5e 0%,#160b26 70%)!important;border:4px solid #000!important;box-shadow:0 0 0 4px var(--red),0 0 30px #ff3d8b99,8px 8px 0 #000!important;color:#fff!important}
+.plate .num{font-size:clamp(120px,36vw,180px)!important;color:#fff!important;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:6px 6px 0 #000!important}
+.plate small{font-size:15px;color:var(--org)!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #000}
+.plate svg.deco circle{stroke:#ffffff22!important}.plate svg.deco rect{fill:#ffffff22!important}.plate svg.deco text{fill:#fff!important}
+.plate svg.deco #ring{stroke:var(--org)!important;filter:drop-shadow(0 0 6px #ffb020)}
+.plate.hot{border-color:#000!important;box-shadow:0 0 0 4px var(--blu),0 0 36px #2fe3ffbb,8px 8px 0 #000!important;animation:none}
+.heard{color:var(--blu);font-weight:800;text-shadow:1px 1px 0 #000}
+.rest{background:linear-gradient(90deg,#2fe3ff,#8a2fc4)!important;border:3px solid #000;color:#fff!important;border-radius:14px;box-shadow:5px 5px 0 #000}
+.rest b{color:#fff;-webkit-text-stroke:1.5px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #000}
+.rest button{background:#000a!important;color:#fff!important}
+.tot div{background:#120822;border:2px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000}
+.tot b{color:#fff;font-size:clamp(22px,7vw,32px)!important;white-space:nowrap;-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #000}
+.tot span{color:var(--mute);overflow-wrap:anywhere}
+#tKg{color:var(--org)}
+#summary{background:linear-gradient(180deg,#3b1f5e,#1c0f30)!important;border:3px solid #000!important;color:#fff!important;box-shadow:6px 6px 0 #000}
 #summary h2{color:var(--org)!important}
-.chips button.sel,.seg button.sel{background:var(--blu)!important;border-color:var(--blu)!important;color:#061018!important}
-.tag{color:var(--blu);border-color:#2a6c8a}
-.warn{border-left-color:var(--org)}.warn b{color:var(--org)}
-.how h3{color:var(--wht);text-shadow:0 0 8px #fff5}
-#readHow{border-color:var(--blu);color:var(--blu)}
-.rut li.cur{border-color:var(--org)!important;box-shadow:0 0 14px #ffa13d55}
-.rut li.cur .nm{color:var(--org)}
-.rut li.ok .pr{background:var(--blu)!important;color:#061018!important;border-color:var(--blu)}
-.sets td:nth-child(4),.list li>b{color:var(--wht)}
-h2,details summary{color:var(--wht);text-shadow:0 0 8px #fff5}
-
+.tag{background:#0d3a4a;color:var(--blu);border:1px solid #000;border-radius:8px}
+.warn{background:#3a1030;border-left:5px solid var(--red);border-radius:0 10px 10px 0}.warn b{color:var(--red)}
+.fig2,.rut li{background:linear-gradient(180deg,#ffb347 0%,#ff3d8b 55%,#8a2fc4 100%)!important;border:3px solid #000!important;border-radius:12px!important;box-shadow:4px 4px 0 #000}
+.fig2 svg,.rut li svg{--ink:#1a0b2e;--iron:#2a1648;--mute:#555}
+.rut li .nm{color:#fff;text-shadow:1px 1px 0 #000;font-weight:800}
+.rut li .mute{color:#fff!important;text-shadow:1px 1px 0 #000}
+.rut li.cur{box-shadow:0 0 0 3px var(--blu),5px 5px 0 #000!important}
+.rut li.ok{opacity:.6}
+.rut li .pr{background:#000;color:#fff;border:0}
+.rut li.ok .pr{background:var(--blu);color:#000}
+.sets td,.sets th{border-color:#ffffff22}.sets td:nth-child(4),.list li>b{color:var(--org)}
+.list li{border-color:#ffffff1a}
+.mute{color:var(--mute)}
+::selection{background:var(--red);color:#fff}
 </style>
 </head>
 <body>
